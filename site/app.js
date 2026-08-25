@@ -121,8 +121,8 @@ function formatShutter(value) {
 function formatAperture(value) {
   const number = Number(value);
   if (!Number.isFinite(number) || number <= 0) return '—';
-  if (Number.isInteger(number)) return `F${number < 10 ? number.toFixed(1) : number}`;
-  return `F${number.toFixed(1)}`;
+  if (Number.isInteger(number)) return `ƒ/${number < 10 ? number.toFixed(1) : number}`;
+  return `ƒ/${number.toFixed(1)}`;
 }
 
 function formatExposureBias(value) {
