@@ -1,0 +1,30 @@
+{
+  "title": "빛을 따라간 하루",
+  "description": "서울의 오후에서 산의 새벽과 바다의 푸른 시간까지. 여러 장의 사진이 하나의 흐름으로 이어지는 샘플 앨범입니다.",
+  "date": "SAMPLE JOURNAL · 2026",
+  "order": 1,
+  "cover": "01-seoul-spring.png",
+  "photos": {
+    "01-seoul-spring.png": {
+      "title": "오후의 경계",
+      "caption": "낮은 햇빛이 오래된 골목의 담과 새잎 사이를 천천히 가르던 오후.",
+      "alt": "봄빛과 나무 그림자가 드리운 서울 골목",
+      "metadata": { "camera": "NIKON Z 8", "lens": "NIKKOR Z 50mm f/1.8 S", "aperture": 4, "shutter": 0.002, "iso": 100, "focalLength": 50, "exposureBias": -0.3, "takenAt": "2026-04-12 16:42:18" },
+      "pictureControl": { "PictureControlName": "Rich Tone Portrait", "PictureControlBase": "Portrait", "Sharpness": "+2", "Clarity": "0", "Contrast": "-1", "Saturation": "+1" }
+    },
+    "02-mountain-dawn.png": {
+      "title": "능선 사이의 빛",
+      "caption": "밤새 머물던 안개가 걷히며 산의 겹과 빛의 길을 잠시 보여주었다.",
+      "alt": "새벽 안개와 햇빛이 겹쳐진 한국의 산 능선",
+      "metadata": { "camera": "NIKON Z 8", "lens": "NIKKOR Z 70-200mm f/2.8 VR S", "aperture": 8, "shutter": 0.008, "iso": 64, "focalLength": 135, "exposureBias": -0.7, "takenAt": "2026-05-03 06:18:41" },
+      "pictureControl": { "PictureControlName": "Landscape", "PictureControlBase": "Landscape", "Sharpness": "+3", "MidRangeSharpness": "+2", "Clarity": "+1", "Contrast": "0", "Saturation": "0" }
+    },
+    "03-blue-hour.png": {
+      "title": "푸른 시간의 끝",
+      "caption": "해가 완전히 사라지기 전, 방파제 끝의 작은 붉은 빛만이 바다의 방향을 말했다.",
+      "alt": "푸른 저녁 바다와 방파제 끝 붉은 등대",
+      "metadata": { "camera": "NIKON Z 8", "lens": "NIKKOR Z 24-70mm f/2.8 S", "aperture": 5.6, "shutter": 0.5, "iso": 200, "focalLength": 35, "exposureBias": -0.3, "takenAt": "2026-06-17 20:11:06" },
+      "pictureControl": { "PictureControlName": "Deep Tone Monochrome", "PictureControlBase": "Standard", "Sharpness": "+1", "Clarity": "+1", "Contrast": "+2", "Saturation": "-1" }
+    }
+  }
+}

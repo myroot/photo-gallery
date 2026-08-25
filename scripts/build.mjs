@@ -41,8 +41,8 @@ for (const entry of albumEntries.filter((item) => item.isDirectory() && !item.na
       title: overrides.title || humanizeFilename(file.name),
       caption: overrides.caption || '',
       alt: overrides.alt || overrides.title || humanizeFilename(file.name),
-      metadata: extracted.metadata,
-      pictureControl: extracted.pictureControl
+      metadata: { ...extracted.metadata, ...(overrides.metadata || {}) },
+      pictureControl: overrides.pictureControl || extracted.pictureControl
     });
   }
 
