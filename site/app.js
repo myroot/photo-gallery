@@ -153,14 +153,23 @@ function render() {
   renderPhoto();
 }
 
+function updateFrameAspect(image) {
+  if (!image.naturalWidth || !image.naturalHeight) return;
+  $('#frame').style.setProperty('--photo-aspect', `${image.naturalWidth} / ${image.naturalHeight}`);
+}
+
 function renderPhoto() {
   const photos = getPhotos();
   const item = photos[state.index] || photos[0];
   const image = $('#photo');
   if (item.src) {
+    image.onload = () => updateFrameAspect(image);
     image.src = item.src; image.alt = item.alt || item.title || state.album.title; image.classList.add('is-visible'); $('#emptyArt').hidden = true;
+    if (image.complete) updateFrameAspect(image);
   } else {
+    image.onload = null;
     image.removeAttribute('src'); image.classList.remove('is-visible'); $('#emptyArt').hidden = false;
+    $('#frame').style.setProperty('--photo-aspect', '3 / 2');
   }
   $('#photoTitle').textContent = item.title || item.filename || 'Untitled';
   $('#photoCaption').textContent = item.caption || '';
