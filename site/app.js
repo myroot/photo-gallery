@@ -77,11 +77,16 @@ function positionSlides(distance, direction) {
 function animateSlides(photoX, previewX, done) {
   const photo = $('#photo');
   const preview = $('#photoPreview');
+  photo.classList.remove('is-animating');
+  preview.classList.remove('is-animating');
+  void preview.offsetWidth;
   photo.classList.add('is-animating');
   preview.classList.add('is-animating');
   requestAnimationFrame(() => {
-    photo.style.transform = `translate3d(${photoX}px,0,0)`;
-    preview.style.transform = `translate3d(${previewX}px,0,0)`;
+    requestAnimationFrame(() => {
+      photo.style.transform = `translate3d(${photoX}px,0,0)`;
+      preview.style.transform = `translate3d(${previewX}px,0,0)`;
+    });
   });
   let finished = false;
   const finish = () => {
@@ -90,7 +95,7 @@ function animateSlides(photoX, previewX, done) {
     done();
   };
   photo.addEventListener('transitionend', finish, { once: true });
-  window.setTimeout(finish, 340);
+  window.setTimeout(finish, 420);
 }
 
 function resetSlides() {
