@@ -1,0 +1,14 @@
+{
+  "title": "서울의 봄",
+  "description": "2026년 봄, 서울에서 만난 빛과 장면들.",
+  "date": "SEOUL · SPRING 2026",
+  "order": 10,
+  "cover": "DSC_1001.JPG",
+  "photos": {
+    "DSC_1001.JPG": {
+      "title": "오후의 경계",
+      "caption": "도시의 긴 그림자 사이로 봄빛이 번지던 시간.",
+      "alt": "햇빛이 비치는 서울 거리"
+    }
+  }
+}
