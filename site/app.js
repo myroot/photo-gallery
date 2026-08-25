@@ -44,18 +44,32 @@ function showPhoto(direction) {
 
 function formatShutter(value) {
   if (!value) return '—';
-  if (typeof value === 'string') return value;
-  return value >= 1 ? `${value}s` : `1/${Math.round(1 / value)}s`;
+  if (typeof value === 'string') return value.replace(/s(ec)?$/i, '');
+  return value >= 1 ? `${value}\u2033` : `1/${Math.round(1 / value)}`;
+}
+
+function formatAperture(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) return '—';
+  if (Number.isInteger(number)) return `F${number < 10 ? number.toFixed(1) : number}`;
+  return `F${number.toFixed(1)}`;
+}
+
+function formatExposureBias(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const sign = number > 0 ? '+' : '';
+  return `${sign}${number} EV`;
 }
 
 function exposureItems(photo) {
   const meta = photo.metadata || {};
-  return [['Aperture', meta.aperture ? `ƒ/${Number(meta.aperture).toFixed(1)}` : '—'], ['Shutter', formatShutter(meta.shutter)], ['ISO', meta.iso || '—'], ['Focal length', meta.focalLength ? `${meta.focalLength}mm` : '—']];
+  return [['Aperture', formatAperture(meta.aperture)], ['Shutter speed', formatShutter(meta.shutter)], ['ISO', meta.iso || '—'], ['Exposure bias', formatExposureBias(meta.exposureBias)]];
 }
 
 function cameraItems(photo) {
   const meta = photo.metadata || {};
-  return [['Camera', meta.camera || '—'], ['Lens', meta.lens || '—'], ['Captured', meta.takenAt || '—'], ['Exposure bias', meta.exposureBias == null ? '—' : `${meta.exposureBias} EV`]];
+  return [['Camera', meta.camera || '—'], ['Lens', meta.lens || '—'], ['Focal length', meta.focalLength ? `${meta.focalLength}mm` : '—'], ['Captured', meta.takenAt || '—']];
 }
 
 function renderDefinitionList(target, items, className = '') {
