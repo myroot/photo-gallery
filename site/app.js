@@ -1,5 +1,5 @@
 const fallbackAlbum = {
-  slug: 'welcome', title: '빛이 머문 순간들', description: '사진과 그 순간의 카메라 기록을 함께 보관합니다.', date: 'PHOTO JOURNAL',
+  slug: 'welcome', title: '사진 모음', description: '촬영한 사진과 카메라 정보를 앨범별로 정리합니다.', date: 'PHOTO ARCHIVE',
   photos: [{ title: '첫 번째 프레임', caption: 'albums 폴더에 사진을 추가하고 push하면 촬영 기록과 함께 자동으로 나타납니다.', src: null,
     metadata: { camera: 'Nikon camera', lens: 'Lens information', aperture: null, shutter: null, iso: null, focalLength: null },
     pictureControl: { PictureControlName: '사진의 MakerNote에서 자동 추출됩니다' } }]

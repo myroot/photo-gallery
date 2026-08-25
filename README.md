@@ -1,4 +1,4 @@
-# 빛의 기록
+# 사진 기록
 
 GitHub Pages에서 서버 없이 동작하는 정적 사진 앨범입니다. 사진을 앨범 폴더에 넣고 push하면 GitHub Actions가 파일 목록, 표준 EXIF, Nikon Picture Control 정보를 정적 JSON으로 만들고 사이트를 배포합니다.
 
