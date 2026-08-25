@@ -6,6 +6,7 @@ const fallbackAlbum = {
 };
 
 const state = { albums: [], album: fallbackAlbum, index: 0 };
+const drag = { active: false, animating: false, pointerId: null, startX: 0, currentX: 0, startedAt: 0, direction: 0 };
 const $ = (selector) => document.querySelector(selector);
 const pad = (value) => String(value).padStart(2, '0');
 
@@ -24,6 +25,7 @@ async function loadAlbums() {
 }
 
 async function selectAlbum(slug, close = true) {
+  resetSlides();
   const summary = state.albums.find((album) => album.slug === slug);
   if (summary?.photos) state.album = summary;
   else {
@@ -36,10 +38,73 @@ async function selectAlbum(slug, close = true) {
   if (close) closeAlbums();
 }
 
+function getPhotos() {
+  return state.album.photos?.length ? state.album.photos : fallbackAlbum.photos;
+}
+
+function wrappedIndex(index, length = getPhotos().length) {
+  return (index + length) % length;
+}
+
 function showPhoto(direction) {
-  const length = state.album.photos?.length || 1;
-  state.index = (state.index + direction + length) % length;
-  renderPhoto();
+  if (drag.animating || getPhotos().length < 2) return;
+  const frame = $('#frame');
+  const width = frame.clientWidth;
+  preparePreview(direction, width);
+  drag.animating = true;
+  animateSlides(-direction * width, 0, () => {
+    state.index = wrappedIndex(state.index + direction);
+    resetSlides();
+    renderPhoto();
+  });
+}
+
+function preparePreview(direction, width) {
+  const item = getPhotos()[wrappedIndex(state.index + direction)];
+  const preview = $('#photoPreview');
+  preview.src = item.src;
+  preview.alt = '';
+  preview.classList.add('is-visible');
+  preview.classList.remove('is-animating');
+  preview.style.transform = `translate3d(${direction * width}px,0,0)`;
+}
+
+function positionSlides(distance, direction) {
+  $('#photo').style.transform = `translate3d(${distance}px,0,0)`;
+  $('#photoPreview').style.transform = `translate3d(${distance + direction * $('#frame').clientWidth}px,0,0)`;
+}
+
+function animateSlides(photoX, previewX, done) {
+  const photo = $('#photo');
+  const preview = $('#photoPreview');
+  photo.classList.add('is-animating');
+  preview.classList.add('is-animating');
+  requestAnimationFrame(() => {
+    photo.style.transform = `translate3d(${photoX}px,0,0)`;
+    preview.style.transform = `translate3d(${previewX}px,0,0)`;
+  });
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    done();
+  };
+  photo.addEventListener('transitionend', finish, { once: true });
+  window.setTimeout(finish, 340);
+}
+
+function resetSlides() {
+  const preview = $('#photoPreview');
+  const photo = $('#photo');
+  drag.active = false;
+  drag.animating = false;
+  drag.direction = 0;
+  $('#frame').classList.remove('is-dragging');
+  photo.classList.remove('is-animating');
+  preview.classList.remove('is-animating', 'is-visible');
+  photo.style.transform = '';
+  preview.style.transform = '';
+  preview.removeAttribute('src');
 }
 
 function formatShutter(value) {
@@ -84,7 +149,7 @@ function render() {
 }
 
 function renderPhoto() {
-  const photos = state.album.photos?.length ? state.album.photos : fallbackAlbum.photos;
+  const photos = getPhotos();
   const item = photos[state.index] || photos[0];
   const image = $('#photo');
   if (item.src) {
@@ -101,6 +166,11 @@ function renderPhoto() {
   const entries = Object.entries(item.pictureControl || {}).filter(([key]) => !key.startsWith('_'));
   $('#pictureControl').hidden = entries.length === 0;
   $('#pictureControlData').innerHTML = entries.map(([key, value]) => `<div class="pc-item"><span>${escapeHtml(prettyKey(key))}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
+  $('#prevButton').hidden = photos.length < 2;
+  $('#nextButton').hidden = photos.length < 2;
+  if (photos.length > 1) {
+    [wrappedIndex(state.index - 1), wrappedIndex(state.index + 1)].forEach((index) => { if (photos[index].src) new Image().src = photos[index].src; });
+  }
 }
 
 function renderAlbumList() {
@@ -120,9 +190,57 @@ $('#albumToggle').addEventListener('click', openAlbums);
 $('#albumClose').addEventListener('click', closeAlbums);
 $('#panelBackdrop').addEventListener('click', closeAlbums);
 document.addEventListener('keydown', (event) => { if (event.key === 'ArrowLeft') showPhoto(-1); if (event.key === 'ArrowRight') showPhoto(1); if (event.key === 'Escape') closeAlbums(); });
-let touchStart = null;
-$('#frame').addEventListener('touchstart', (event) => { touchStart = event.changedTouches[0].clientX; }, { passive: true });
-$('#frame').addEventListener('touchend', (event) => { if (touchStart == null) return; const distance = event.changedTouches[0].clientX - touchStart; if (Math.abs(distance) > 50) showPhoto(distance > 0 ? -1 : 1); touchStart = null; }, { passive: true });
+const frame = $('#frame');
+frame.addEventListener('pointerdown', (event) => {
+  if (event.target.closest('.nav-button') || drag.animating || getPhotos().length < 2) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  drag.active = true;
+  drag.pointerId = event.pointerId;
+  drag.startX = event.clientX;
+  drag.currentX = event.clientX;
+  drag.startedAt = performance.now();
+  drag.direction = 0;
+  frame.setPointerCapture(event.pointerId);
+  frame.classList.add('is-dragging');
+  $('#photo').classList.remove('is-animating');
+});
+frame.addEventListener('pointermove', (event) => {
+  if (!drag.active || event.pointerId !== drag.pointerId) return;
+  const distance = event.clientX - drag.startX;
+  if (Math.abs(distance) < 3) return;
+  const direction = distance < 0 ? 1 : -1;
+  if (drag.direction !== direction) {
+    drag.direction = direction;
+    preparePreview(direction, frame.clientWidth);
+  }
+  drag.currentX = event.clientX;
+  positionSlides(distance, direction);
+});
+function finishDrag(event, cancelled = false) {
+  if (!drag.active || event.pointerId !== drag.pointerId) return;
+  drag.currentX = event.clientX;
+  const distance = drag.currentX - drag.startX;
+  const elapsed = Math.max(performance.now() - drag.startedAt, 1);
+  const velocity = distance / elapsed;
+  const direction = drag.direction || (distance < 0 ? 1 : -1);
+  const shouldMove = !cancelled && drag.direction && (Math.abs(distance) > Math.min(120, frame.clientWidth * .18) || Math.abs(velocity) > .55);
+  drag.active = false;
+  drag.animating = true;
+  if (frame.hasPointerCapture(event.pointerId)) frame.releasePointerCapture(event.pointerId);
+  if (shouldMove) {
+    animateSlides(-direction * frame.clientWidth, 0, () => {
+      state.index = wrappedIndex(state.index + direction);
+      resetSlides();
+      renderPhoto();
+    });
+  } else if (drag.direction) {
+    animateSlides(0, direction * frame.clientWidth, resetSlides);
+  } else {
+    resetSlides();
+  }
+}
+frame.addEventListener('pointerup', (event) => finishDrag(event));
+frame.addEventListener('pointercancel', (event) => finishDrag(event, true));
 $('#year').textContent = new Date().getFullYear();
 render();
 loadAlbums();

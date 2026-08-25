@@ -35,7 +35,8 @@
       <section class="viewer" aria-label="사진 캐러셀">
         <div class="frame" id="frame">
           <div class="empty-art" id="emptyArt" aria-hidden="true"><span class="empty-sun"></span><span class="empty-ridge ridge-back"></span><span class="empty-ridge ridge-front"></span></div>
-          <img id="photo" alt="">
+          <img class="photo-preview" id="photoPreview" alt="" aria-hidden="true" draggable="false">
+          <img id="photo" alt="" draggable="false">
           <div class="photo-shade"></div>
           <p class="photo-index"><span id="currentIndex">01</span> / <span id="totalPhotos">01</span></p>
           <button class="nav-button nav-prev" id="prevButton" type="button" aria-label="이전 사진">‹</button>
