@@ -8,6 +8,10 @@ const albumsDir = path.join(root, 'albums');
 const outputDir = path.join(root, 'dist');
 const imageExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
 
+const pcAdjust = { 0:'Default Settings', 1:'Quick Adjust', 2:'Full Control' };
+const filterEffects = { 0x80:'Off', 0x81:'Yellow', 0x82:'Orange', 0x83:'Red', 0x84:'Green', 0xff:'n/a' };
+const toningEffects = { 0x80:'B&W', 0x81:'Sepia', 0x82:'Cyanotype', 0x83:'Red', 0x84:'Yellow', 0x85:'Green', 0x86:'Blue-green', 0x87:'Blue', 0x88:'Purple-blue', 0x89:'Red-purple', 0xff:'n/a' };
+
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 await cp(sourceDir, outputDir, { recursive: true });
@@ -114,10 +118,6 @@ function parseNikonMakerNote(input) {
   }
   return tags;
 }
-
-const pcAdjust = { 0:'Default Settings', 1:'Quick Adjust', 2:'Full Control' };
-const filterEffects = { 0x80:'Off', 0x81:'Yellow', 0x82:'Orange', 0x83:'Red', 0x84:'Green', 0xff:'n/a' };
-const toningEffects = { 0x80:'B&W', 0x81:'Sepia', 0x82:'Cyanotype', 0x83:'Red', 0x84:'Yellow', 0x85:'Green', 0x86:'Blue-green', 0x87:'Blue', 0x88:'Purple-blue', 0x89:'Red-purple', 0xff:'n/a' };
 
 function parseNikonPictureControl(input) {
   const bytes = toBytes(input);
