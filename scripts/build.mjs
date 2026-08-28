@@ -156,7 +156,7 @@ function toBytes(value) { if (value instanceof Uint8Array) return value; if (val
 function numberOrNull(value) { const number = Number(value); return Number.isFinite(number) ? number : null; }
 function formatDate(value) { if (!value) return null; if (value instanceof Date && !Number.isNaN(value.valueOf())) return value.toISOString().replace('T',' ').slice(0,19); return String(value); }
 function emptyMetadata() { return { metadata:{ camera:null,lens:null,aperture:null,shutter:null,iso:null,focalLength:null,exposureBias:null,takenAt:null }, pictureControl:null }; }
-function safeSlug(value) { return value.normalize('NFKD').replace(/[^a-zA-Z0-9가-힣_-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase() || 'album'; }
+function safeSlug(value) { return value.normalize('NFC').replace(/[^a-zA-Z0-9가-힣_-]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase() || 'album'; }
 function humanizeFilename(value) { return path.parse(value).name.replace(/[-_]+/g,' ').trim(); }
 async function readJson(file) { try { return JSON.parse(await readFile(file,'utf8')); } catch { return {}; } }
 async function writeJson(file, value) { await writeFile(file, `${JSON.stringify(value,null,2)}\n`, 'utf8'); }
