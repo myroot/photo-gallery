@@ -63,7 +63,19 @@ for (const entry of albumEntries.filter((item) => item.isDirectory() && !item.na
   summaries.push({ slug, title: album.title, description: album.description, date: album.date, order: album.order, cover: album.cover, count: photos.length });
 }
 
-summaries.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, 'ko'));
+summaries.sort((a, b) => {
+  if (a.order !== b.order) {
+    return a.order - b.order;
+  }
+  const isDateA = /^\d/.test(a.date);
+  const isDateB = /^\d/.test(b.date);
+  if (isDateA && isDateB) {
+    return b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ko');
+  }
+  if (isDateA) return -1;
+  if (isDateB) return 1;
+  return a.title.localeCompare(b.title, 'ko');
+});
 await writeJson(path.join(outputDir, 'data', 'albums.json'), { generatedAt: new Date().toISOString(), albums: summaries });
 console.log(`Built ${summaries.length} album(s), ${summaries.reduce((sum, album) => sum + album.count, 0)} photo(s).`);
 
